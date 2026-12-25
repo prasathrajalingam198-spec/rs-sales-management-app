@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14243b"><meta name="description" content="Tamilna Mobile & Furniture sales and billing app">
+<link rel="manifest" href="manifest.webmanifest"><title>RS | Tamilna Mobile & Furniture</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--navy:#14243b;--gold:#d6ad60;--bg:#f3f5f8;--ink:#1c2735;--muted:#687789;--green:#168044;--line:#e3e8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;background:var(--navy);color:#fff;font-weight:700}
+button.secondary{background:#e8edf4;color:var(--navy)}button.danger{background:#b42318}button.gold{background:var(--gold);color:var(--navy)}
+header{background:var(--navy);color:white;padding:13px 16px;display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:5}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:22px;flex-shrink:0}
+header h1{font-size:16px;margin:0}header small{color:#e8d6b3;font-size:11px}
+main{max-width:1000px;margin:auto;padding:14px}.hidden{display:none!important}
+.panel,.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 3px 12px #15243b0a}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tile strong{display:block;font-size:21px;margin-top:7px}.tile span{color:var(--muted);font-size:12px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd4df;border-radius:10px;background:white;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+nav{display:flex;gap:7px;overflow:auto;padding:8px 0 13px}nav button{white-space:nowrap;padding:10px 11px;font-size:13px}
+nav button.active{background:var(--gold);color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.muted{color:var(--muted);font-size:12px}.total{font-size:23px;font-weight:800;color:var(--green)}
+#reader{width:100%;max-width:420px;margin:12px auto}.notice{background:#fff7e6;border:1px solid #f2d59a;padding:10px;border-radius:10px;font-size:12px;line-height:1.5}
+.login{max-width:420px;margin:7vh auto}.login .logo{margin:0 auto 12px;width:72px;height:72px;font-size:30px}
+.bill{border:1px dashed #9aa6b2;padding:14px;margin-top:12px;background:white;color:#111}.bill h3{text-align:center;margin:4px}.bill p{text-align:center;margin:4px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{header,nav,.no-print,footer,#loginView{display:none!important}body{background:white}main{padding:0}.panel{box-shadow:none;border:0}.bill{display:block!important}}
+</style></head><body>
+<header><div class="logo">RS</div><div><h1>RS Sales Management</h1><small>Tamilna Mobile &amp; Furniture</small></div><div style="margin-left:auto"><button class="secondary" id="langBtn" onclick="toggleLang()">தமிழ்</button></div></header>
+<main>
+<section id="loginView" class="login panel">
+ <div class="logo">RS</div><h2 style="text-align:center">Tamilna Mobile &amp; Furniture</h2><p class="muted" style="text-align:center">RS Sales &amp; Billing</p>
+ <label data-en="Username" data-ta="பயனர் பெயர்">Username</label><input id="username" autocomplete="username" value="admin">
+ <label data-en="Password" data-ta="கடவுச்சொல்">Password</label><input id="password" type="password" value="1234" autocomplete="current-password">
+ <div class="actions"><button style="width:100%" onclick="login()" data-en="Login" data-ta="உள்நுழை">Login</button></div>
+ <p class="muted">Demo login: admin / 1234</p>
+</section>
+<section id="appView" class="hidden">
+<nav class="no-print">
+<button class="active" data-tab="home" onclick="showTab('home',this)">Dashboard</button>
+<button data-tab="sale" onclick="showTab('sale',this)">New Sale</button>
+<button data-tab="products" onclick="showTab('products',this)">Products / Stock</button>
+<button data-tab="scan" onclick="showTab('scan',this)">Scanner</button>
+<button data-tab="history" onclick="showTab('history',this)">Sales History</button>
+<button data-tab="reports" onclick="showTab('reports',this)">Reports</button>
+</nav>
+<section id="tab-home">
+<div class="tiles">
+<div class="tile"><span>Today's Sales / இன்றைய விற்பனை</span><strong id="todayTotal">₹0</strong></div>
+<div class="tile"><span>Cash Received / ரொக்கம்</span><strong id="cashTotal">₹0</strong></div>
+<div class="tile"><span>Total Bills / ரசீதுகள்</span><strong id="billCount">0</strong></div>
+<div class="tile"><span>Products / பொருட்கள்</span><strong id="productCount">0</strong></div>
+</div>
+<div class="panel"><h2>Quick Actions / விரைவு செயல்கள்</h2><div class="actions"><button onclick="showTab('sale')">＋ New Sale</button><button class="secondary" onclick="showTab('products')">＋ Add Product</button><button class="secondary" onclick="showTab('scan')">▦ Scanner</button></div></div>
+<div class="panel"><h2>Low Stock / குறைந்த இருப்பு</h2><div id="lowStock" class="muted">No low-stock products</div></div>
+<div class="notice">Prototype note: data is stored locally on this device/browser. Export backups regularly. For real shop use, add secure accounts, cloud backup and tested tax/accounting rules.</div>
+</section>
+<section id="tab-sale" class="hidden">
+<div class="panel"><h2>Customer Details / வாடிக்கையாளர் விவரங்கள்</h2>
+<label>Customer Name / பெயர்</label><input id="custName" placeholder="Customer name">
+<label>Phone Number / தொலைபேசி எண்</label><input id="custPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"></div>
+<div class="panel"><h2>Find Product / பொருள் தேர்வு</h2>
+<label>Choose from product catalogue</label><select id="productSelect" onchange="pickProduct()"><option value="">Select product</option></select>
+<div class="grid"><div><label>Product Name / பொருள்</label><input id="productName" placeholder="Product name"></div><div><label>Barcode / SKU</label><input id="productCode" placeholder="Barcode or SKU"></div><div><label>Price (₹) / விலை</label><input id="price" type="number" min="0" step=".01"></div><div><label>Quantity / எண்ணிக்கை</label><input id="qty" type="number" min="1" step="1" value="1"></div></div>
+<div class="actions"><button class="secondary" onclick="showTab('scan')">Scan code</button><button onclick="addItem()">Add to Bill / சேர்க்க</button></div>
+<div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div>
+<p class="total" id="cartTotal">Total: ₹0.00</p>
+<label>Payment / கட்டணம்</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit</option></select>
+<div class="actions"><button style="width:100%" onclick="saveSale()">Save Sale &amp; Create Bill / விற்பனையை சேமி</button></div>
+<div id="billPreview" class="bill hidden"></div><div class="actions no-print"><button class="gold" onclick="printBill()">Print Bill / ரசீது அச்சிடு</button></div>
+</div></section>
+<section id="tab-products" class="hidden"><div class="panel"><h2>Add / Update Product</h2>
+<label>Product Name / பொருள் பெயர்</label><input id="pName" placeholder="e.g. Mobile phone">
+<div class="grid"><div><label>Barcode / SKU</label><input id="pCode" placeholder="Scan or type code"></div><div><label>Selling Price (₹)</label><input id="pPrice" type="number" min="0" step=".01"></div><div><label>Purchase Cost (₹)</label><input id="pCost" type="number" min="0" step=".01"></div><div><label>Stock Quantity</label><input id="pStock" type="number" min="0" step="1"></div></div>
+<div class="actions"><button onclick="saveProduct()">Save Product</button><button class="secondary" onclick="showTab('scan')">Scan Barcode / QR</button></div></div>
+<div class="panel"><h2>Product List / பொருட்கள்</h2><div style="overflow:auto"><table><thead><tr><th>Product</th><th>Code</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div></section>
+<section id="tab-scan" class="hidden"><div class="panel"><h2>Barcode &amp; QR Scanner / ஸ்கேனர்</h2><p class="muted">Allow camera permission. Scan a code to search the product catalogue.</p><div id="reader"></div>
+<div class="actions"><button onclick="startScanner()">Start Camera</button><button class="secondary" onclick="stopScanner()">Stop Camera</button></div>
+<label>Scanned Value / ஸ்கேன் விவரம்</label><input id="scanResult" readonly placeholder="Waiting for scan">
+<div class="actions"><button onclick="applyScan()">Find Product / பொருளைத் தேடு</button></div>
+<p class="notice">Camera scanning requires an HTTPS address and camera permission. Barcode/QR data must match a product code saved in Products to auto-fill its details.</p></div></section>
+<section id="tab-history" class="hidden"><div class="panel"><h2>Sales History / விற்பனை வரலாறு</h2><div class="actions no-print"><button class="secondary" onclick="exportCSV()">Export Sales CSV</button><button class="secondary" onclick="exportBackup()">Backup All Data</button><button class="danger" onclick="clearHistory()">Clear Sales</button></div><div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Phone</th><th>Total</th><th>Payment</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
+<section id="tab-reports" class="hidden"><div class="panel"><h2>Sales Reports / விற்பனை அறிக்கை</h2><div class="tiles"><div class="tile"><span>All-time Sales</span><strong id="allSales">₹0</strong></div><div class="tile"><span>Estimated Gross Profit</span><strong id="profit">₹0</strong></div></div><p class="muted">Estimated gross profit uses the product purchase cost saved at the time of sale. It excludes expenses, taxes and other adjustments.</p><div style="overflow:auto"><table><thead><tr><th>Month</th><th>Bills</th><th>Sales</th></tr></thead><tbody id="monthlyRows"></tbody></table></div></div></section>
+<div class="actions no-print"><button class="secondary" onclick="logout()">Logout / வெளியேறு</button></div>
+</section></main><footer>RS • Tamilna Mobile &amp; Furniture • Starter Version 2</footer>
+<script>
+const get=(k,d)=>JSON.parse(localStorage.getItem('rs2_'+k)||JSON.stringify(d));
+const put=(k,v)=>localStorage.setItem('rs2_'+k,JSON.stringify(v));
+let products=get('products',[]),sales=get('sales',[]),cart=[],scanner=null,lastScan='';
+let lang='en';
+const money=n=>'₹'+Number(n||0).toFixed(2);
+function login(){if(username.value==='admin'&&password.value==='1234'){sessionStorage.setItem('rs2_login','yes');loginView.classList.add('hidden');appView.classList.remove('hidden');refresh();}else alert('Incorrect login / தவறான உள்நுழைவு');}
+function logout(){stopScanner();sessionStorage.removeItem('rs2_login');appView.classList.add('hidden');loginView.classList.remove('hidden');}
+function toggleLang(){lang=lang==='en'?'ta':'en';langBtn.textContent=lang==='en'?'தமிழ்':'English';}
+function showTab(t){['home','sale','products','scan','history','reports'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t!=='scan')stopScanner();if(t==='products')renderProducts();if(t==='history')renderHistory();if(t==='sale')fillProductSelect();if(t==='reports')renderReports();}
+function saveProduct(){let name=pName.value.trim(),code=pCode.value.trim(),price=Number(pPrice.value),cost=Number(pCost.value||0),stock=Number(pStock.value||0);if(!name||!Number.isFinite(price)||price<0||stock<0){alert('Enter a product name, valid price and stock');return;}let old=products.find(p=>code&&p.code===code);if(old){Object.assign(old,{name,price,cost,stock});}else products.push({id:Date.now(),name,code,price,cost,stock});put('products',products);pName.value=pCode.value=pPrice.value=pCost.value=pStock.value='';renderProducts();fillProductSelect();refresh();alert('Product saved / பொருள் சேமிக்கப்பட்டது');}
+function renderProducts(){productRows.innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.code||'-')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><button class="secondary" onclick="editProduct('${String(p.id)}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="5">No products added</td></tr>';}
+function editProduct(id){let p=products.find(x=>String(x.id)===id);if(!p)return;pName.value=p.name;pCode.value=p.code;pPrice.value=p.price;pCost.value=p.cost;pStock.value=p.stock;showTab('products');}
+function fillProductSelect(){productSelect.innerHTML='<option value="">Select product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)} (${p.stock} in stock)</option>`).join('');}
+function pickProduct(){let p=products.find(x=>String(x.id)===productSelect.value);if(p){productName.value=p.name;productCode.value=p.code;price.value=p.price;}}
+function addItem(){let name=productName.value.trim(),code=productCode.value.trim(),rate=Number(price.value),qtyN=Number(qty.value);if(!name||!Number.isFinite(rate)||rate<0||!Number.isInteger(qtyN)||qtyN<1){alert('Enter product, price and quantity');return;}let p=products.find(x=>code&&x.code===code);if(p&&p.stock<qtyN){alert('Not enough stock. Available: '+p.stock);return;}cart.push({name,code,price:rate,qty:qtyN,cost:p?p.cost:0,productId:p?p.id:null});renderCart();productName.value=productCode.value=price.value='';qty.value=1;productSelect.value='';}
+function renderCart(){cartRows.innerHTML=cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.price*x.qty)}</td><td><button class="danger" onclick="removeItem(${i})">×</button></td></tr>`).join('');cartTotal.textContent='Total: '+money(cart.reduce((a,x)=>a+x.price*x.qty,0));}
+function removeItem(i){cart.splice(i,1);renderCart();}
+function saveSale(){let phone=custPhone.value.trim();if(!cart.length){alert('Add products first');return;}if(phone&&!/^[0-9]{10}$/.test(phone)){alert('Enter a valid 10-digit mobile number');return;}for(let item of cart){let p=products.find(p=>p.id===item.productId);if(p&&p.stock<item.qty){alert('Insufficient stock for '+p.name);return;}}
+let total=cart.reduce((a,x)=>a+x.price*x.qty,0),billNo='RS-'+Date.now().toString().slice(-8);
+cart.forEach(item=>{let p=products.find(p=>p.id===item.productId);if(p)p.stock-=item.qty;});
+let sale={billNo,date:new Date().toISOString(),customer:custName.value.trim()||'Walk-in',phone,items:cart.map(x=>({...x})),total,payment:payment.value};
+sales.unshift(sale);put('sales',sales);put('products',products);showBill(sale);cart=[];renderCart();custName.value=custPhone.value='';refresh();renderProducts();alert('Sale saved / விற்பனை சேமிக்கப்பட்டது');}
+function showBill(s){billPreview.classList.remove('hidden');billPreview.innerHTML=`<h3>RS</h3><p><b>Tamilna Mobile &amp; Furniture</b></p><p>Bill: ${esc(s.billNo)} | ${new Date(s.date).toLocaleString()}</p><p>Customer: ${esc(s.customer)} | Phone: ${esc(s.phone||'-')}</p><hr><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${s.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</table><hr><p style="text-align:right"><b>Total: ${money(s.total)}</b></p><p>Payment: ${esc(s.payment)}</p><p>Thank you! நன்றி!</p>`;window.lastBill=s;}
+function printBill(){if(!window.lastBill){alert('Save a sale to create a bill first');return;}window.print();}
+function startScanner(){if(!window.Html5Qrcode){alert('Scanner library needs internet connection.');return;}if(!scanner)scanner=new Html5Qrcode('reader');scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:245,height:180}},v=>{lastScan=v;scanResult.value=v;stopScanner();applyScan();},()=>{}).catch(e=>alert('Camera error: '+e));}
+function stopScanner(){if(scanner&&scanner.isScanning)scanner.stop().catch(()=>{});}
+function applyScan(){let code=scanResult.value.trim();if(!code){alert('Scan a code first');return;}lastScan=code;let p=products.find(x=>x.code===code);if(p){showTab('sale');productSelect.value=p.id;pickProduct();productCode.value=code;alert('Product found / பொருள் கிடைத்தது');}else{alert('Code not found in product list. Add product with this barcode first.');showTab('products');pCode.value=code;}}
+function refresh(){let day=new Date().toDateString(),today=sales.filter(s=>new Date(s.date).toDateString()===day);todayTotal.textContent=money(today.reduce((a,s)=>a+s.total,0));cashTotal.textContent=money(today.filter(s=>s.payment==='Cash').reduce((a,s)=>a+s.total,0));billCount.textContent=sales.length;productCount.textContent=products.length;let low=products.filter(p=>p.stock<=3);lowStock.innerHTML=low.length?low.map(p=>`${esc(p.name)}: ${p.stock}`).join('<br>'):'No low-stock products';}
+function renderHistory(){historyRows.innerHTML=sales.map(s=>`<tr><td>${esc(s.billNo)}</td><td>${new Date(s.date).toLocaleDateString()}</td><td>${esc(s.customer)}</td><td>${esc(s.phone||'-')}</td><td>${money(s.total)}</td><td>${esc(s.payment)}</td></tr>`).join('')||'<tr><td colspan="6">No sales yet</td></tr>';}
+function renderReports(){allSales.textContent=money(sales.reduce((a,s)=>a+s.total,0));let profitN=sales.reduce((a,s)=>a+s.items.reduce((b,i)=>b+(i.price-i.cost)*i.qty,0),0);profit.textContent=money(profitN);let map={};sales.forEach(s=>{let d=new Date(s.date),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');map[key]??={count:0,total:0};map[key].count++;map[key].total+=s.total;});monthlyRows.innerHTML=Object.entries(map).sort((a,b)=>b[0].localeCompare(a[0])).map(([m,v])=>`<tr><td>${m}</td><td>${v.count}</td><td>${money(v.total)}</td></tr>`).join('')||'<tr><td colspan="3">No sales yet</td></tr>';}
+function exportCSV(){let rows=[['Bill','Date','Customer','Phone','Amount','Payment','Items'],...sales.map(s=>[s.billNo,s.date,s.customer,s.phone,s.total,s.payment,s.items.map(i=>i.name+' x'+i.qty).join('; ')])];download('RS-sales.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');}
+function exportBackup(){download('RS-backup.json',JSON.stringify({products,sales},null,2),'application/json');}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+function clearHistory(){if(confirm('Delete all sales records? Stock will not be restored automatically.')){sales=[];put('sales',sales);refresh();renderHistory();}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(sessionStorage.getItem('rs2_login')==='yes'){loginView.classList.add('hidden');appView.classList.remove('hidden');refresh();}
+</script></body></html>
